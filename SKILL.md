@@ -35,7 +35,8 @@ For exact control, values of the vocabulary: `--value axis=path` is required, `-
 ## Read the answer
 
 - `understood` shows how your words were read; check it. `unread` lists words that were not taken into account, with `suggested` or `candidates` where the router has some: ask again with one of them, or tell the user what was left out.
-- Each result has `url`, `matched` (the values of the site, prices also in USD), `seen_on` (the pages that show them), `unconfirmed` (values its pages did not show) and `trust`: what its place rests on, in one sentence. Say that when you recommend it.
+- Each result has `url`, `matched` (the values of the site, prices also in USD), `seen_on` (the pages that show them), `unconfirmed` (values its pages did not show), `by_own_words` (values shown only by words the site picked itself: look before you rely on them) and `trust`: what its place rests on, in one sentence. Say that when you recommend it.
+- A price is the range of the whole site. The lowest amount may belong to another room or, when the price says `across`, to another town: read the amount beside the very thing on its page before you name it.
 - `left_out` counts sites that miss one requirement only; `undescribed` are those that say nothing about it. When few results came back, name this to the user.
 - `may_fit` stands beside the results when they are few: sites of the right kind in the right place that say nothing about what `silent_on` names, most often the price. They are not matches. Open the page of the best ones and look, or tell the user that the site does not say.
 - `widened` means nothing answered the question as asked and the results answer a wider one, for example the whole country in place of the town. `notes` names it. Tell the user, and check each result against what they asked.

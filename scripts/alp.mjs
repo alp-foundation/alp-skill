@@ -61,7 +61,7 @@ async function call(method, path, body) {
       method,
       headers: {
         accept: "application/json",
-        "user-agent": "alp-skill/0.2",
+        "user-agent": "alp-skill/0.3",
         ...(body === undefined ? {} : { "content-type": "application/json" }),
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
@@ -124,6 +124,7 @@ function short(result) {
     matched: result.matched,
     ...(result.seen_on ? { seen_on: result.seen_on } : {}),
     ...(result.unconfirmed ? { unconfirmed: result.unconfirmed } : {}),
+    ...(result.shown_only_by_words_the_site_chose ? { by_own_words: result.shown_only_by_words_the_site_chose } : {}),
     ...(result.widened ? { widened: result.widened } : {}),
     // what the place rests on; the page is to be opened again when the check is old
     trust: `${result.standing ?? ""}${check.state === "stale" ? " The check is old: open the page before you rely on it." : ""}`,
