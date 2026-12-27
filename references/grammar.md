@@ -1,6 +1,6 @@
 # The grammar of ALP values
 
-Read this only when a word of the user is not in the vocabulary and you build a value yourself. Values built by these rules are the ones every agent arrives at, so they either match a site now or are counted as demand for later (spec 0.0.0.04, § 9.7.5).
+Read this only when a word of the user is not in the vocabulary and you build a value yourself. Values built by these rules are the ones every agent arrives at, so they either match a site now or are counted as demand for later (spec 0.0.0.05, chapter 6).
 
 ## Paths
 
@@ -39,7 +39,20 @@ A city that is its own region is written once: `ru/saint-petersburg`, `ru/moscow
 
 ## Facets
 
-`cuisine` (`burger`, `italian`, `pizza`), `amenity` (`wifi`, `pool`, `kitchen`, `breakfast`, `workspace`), `setting` (`jungle`, `rice-field`, `beach`), `language` (ISO 639-1, `en`, `ru`), `price_tier` (`budget`, `mid`, `premium`, `luxury`).
+What the thing has or serves, each on an axis of its own:
+
+| Axis | What it says | Values |
+|---|---|---|
+| `amenity` | what a place has | `wifi`, `pool`, `kitchen`, `breakfast`, `workspace`, `spa`, `yoga`, `balcony`, `gym`, `parking`, `air-conditioning`, `pet-friendly`, `family-friendly` |
+| `setting` | where it stands | `beach`, `jungle`, `rice-field`, `river`, `village` |
+| `cuisine` | the tradition of the cooking | a tree: `asian/southeast-asian/vietnamese`, `european/southern/italian`; the last word alone is enough: `italian` |
+| `dish` | what is served | `pizza`, `pasta`, `burger`, `noodles/ramen`, `kebab/satay`, `drinks/coffee`; a dish that is missing may be added below its kind |
+| `diet` | the rule of eating kept | `vegetarian`, `vegetarian/vegan`, `halal`, `kosher`, `gluten-free` |
+| `price_tier` | the level of prices in words | `budget`, `mid`, `premium`, `luxury` |
+| `language` | the languages spoken there | ISO 639-1: `en`, `ru` |
+| `service_area` | where a service comes to | places, written as on `geo` |
+
+Pizza is a dish, Italian is a cuisine, vegan is a diet: a place that serves pizza is no Italian restaurant by that alone.
 
 ## Numeric axes
 

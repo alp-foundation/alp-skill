@@ -1,14 +1,14 @@
 # The ALP skill
 
-An [Agent Skill](https://agentskills.io) that lets an AI agent find websites by meaning through an ALP router: what, where and how much, each site with a trust block, in one call of a few hundred tokens. It is the reference client of the agent side of the ALP specification (0.0.0.04, § 10.7), published with the reference router at [alp-geo.net](https://alp-geo.net).
+An [Agent Skill](https://agentskills.io) that lets an AI agent find websites by meaning through an ALP router: what, where and how much, each site with a trust block, in one call of a few hundred tokens. It is the reference client of the agent side of the ALP specification (0.0.0.05, § 10.7), published with the reference router at [alp-geo.net](https://alp-geo.net).
 
 ## What is in it
 
 | File | What it is |
 |---|---|
 | `SKILL.md` | the instructions the agent reads when the skill applies |
-| `scripts/alp.mjs` | the client: maps words to vocabulary values, asks the router, prints a short answer; Node 18 or newer, no packages |
-| `references/grammar.md` | how values are built, read only when a word is not in the vocabulary |
+| `scripts/alp.mjs` | the client: hands the words to the router, prints a short answer; checks and registers the file of a site; Node 18 or newer, no packages |
+| `references/grammar.md` | how values are built, read only when an exact value is needed |
 
 ## Install
 
@@ -31,7 +31,7 @@ To update, `git -C ~/.claude/skills/alp pull`.
 
 ## Why a skill and not only MCP
 
-The router is also an MCP server, `https://alp-geo.net/mcp`. Its tool descriptions stay in the agent's context for the whole session, about two thousand tokens, whether the agent searches or not. A skill costs its name and description until it is needed, and its script resolves the vocabulary outside the model's context. Both can be used together; a client that cannot run code keeps MCP.
+The router is also an MCP server, `https://alp-geo.net/mcp`. Its tool descriptions stay in the agent's context for the whole session, about three thousand tokens, whether the agent searches or not. A skill costs its name and description until it is needed, and no vocabulary enters the model's context. Both can be used together; a client that cannot run code keeps MCP.
 
 ## Privacy and consent
 
