@@ -61,7 +61,7 @@ async function call(method, path, body) {
       method,
       headers: {
         accept: "application/json",
-        "user-agent": "alp-skill/0.3",
+        "user-agent": "alp-skill/0.4",
         ...(body === undefined ? {} : { "content-type": "application/json" }),
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
@@ -136,7 +136,7 @@ function short(result) {
 
 /** Words alone: the router reads them. Exact values, wishes by path and resources need the longer way below. */
 function inWords(args) {
-  if (["rank", "within", "resources", "under"].some((name) => args.has(name))) return undefined;
+  if (["rank", "within", "resources", "under", "not"].some((name) => args.has(name))) return undefined;
   const values = args.all("value");
   const places = values.filter((pair) => pair.startsWith("geo=")).map((pair) => pair.slice(4));
   if (values.length > places.length || places.length > 1 || (places.length === 1 && args.one("where"))) return undefined;
@@ -148,6 +148,8 @@ function inWords(args) {
     price_max: number("price-max"),
     unit: args.one("unit"),
     per: args.one("per"),
+    bedrooms: args.one("bedrooms"),
+    people: number("people"),
     prefer: args.one("prefer"),
     limit: number("limit"),
     ...(args.has("no-demand") ? { record_demand: false } : {}),
@@ -167,7 +169,9 @@ function afterwards(answer, lodging) {
   }
   if (answer.total_matches === 0) {
     // a wish that nothing declares is no reason to look elsewhere: it removed nothing
-    said.next = gaps.some((gap) => gap.state === "not_covered" && !gap.wish)
+    said.next = answer.other_kinds
+      ? "Nothing of the asked kind meets this. Tell the user that, and what under other_kinds does, naming its kind."
+      : gaps.some((gap) => gap.state === "not_covered" && !gap.wish)
       ? "ALP does not cover this yet. Answer the user another way, e.g. a web search. If you find sites, you may offer " +
         "the user to add them to ALP: run `report` without --consent to see what to ask them first."
       : (answer.may_fit?.length ?? 0) > 0
@@ -193,6 +197,7 @@ async function ask(args) {
         ...(answer.relaxation_applied ? { widened: "The query as asked had no match; the results answer a wider one, named in notes." } : {}),
         results: (answer.results ?? []).map(short),
         ...(answer.may_fit ? { may_fit: answer.may_fit } : {}),
+        ...(answer.other_kinds ? { other_kinds: answer.other_kinds } : {}),
         ...(answer.notes ? { notes: answer.notes } : {}),
         ...(answer.gaps ? { gaps: answer.gaps } : {}),
         ...afterwards(answer, (answer.understood ?? []).some((axis) => axis.startsWith("object=travel/lodging"))),
@@ -273,6 +278,25 @@ async function ask(args) {
     axes.push({ axis: "price", range, weight: 0.9, mode: "filter" });
   }
 
+  // a range with a number of bedrooms, and how many people one thing takes (closure 105)
+  const bedrooms = args.one("bedrooms");
+  if (bedrooms !== undefined) {
+    const [, least, dots, most] = /^(\d+)?(\.\.)?(\d+)?$/.exec(bedrooms) ?? [];
+    if (least === undefined && most === undefined) fail('--bedrooms takes 2, "2..3" or "3.."');
+    const range = { ...(least ? { min: Number(least) } : {}), ...(most ? { max: Number(most) } : dots ? {} : { max: Number(least) }) };
+    axes.push({ axis: "bedrooms", range, weight: 0.8, mode: "filter" });
+  }
+  const people = args.one("people");
+  if (people !== undefined) {
+    const range = { min: Number(people), max: Number(people) };
+    axes.push({ axis: "sleeps", range, ...(range.min > 2 ? { weight: 0.8, mode: "filter" } : { weight: 0.5, mode: "rank" }) });
+  }
+  const negation = args.all("not").map((pair) => {
+    const [axis, value] = pair.split("=");
+    if (!axis || !value) fail(`--not takes axis=path, got "${pair}"`);
+    return { axis, value };
+  });
+
   if (axes.length === 0) {
     process.stdout.write(
       `${JSON.stringify({
@@ -288,6 +312,7 @@ async function ask(args) {
   const answer = await call("POST", "/v1/tools/alp_query", {
     axes,
     limit: Number(args.one("limit") ?? 5),
+    ...(negation.length > 0 ? { negation } : {}),
     ...(args.has("no-demand") ? { record_demand: false } : {}),
     ...(args.has("resources") ? { returns: "resources" } : {}),
     ...(args.one("under") ? { under: args.one("under") } : {}),
@@ -313,6 +338,7 @@ async function ask(args) {
     ...(answer.relaxation_applied ? { widened: "The query as asked had no match; the results answer a wider one, named in notes." } : {}),
     results: (answer.results ?? []).map(short),
     ...(answer.may_fit ? { may_fit: answer.may_fit } : {}),
+    ...(answer.other_kinds ? { other_kinds: answer.other_kinds } : {}),
     ...(answer.notes ? { notes: answer.notes } : {}),
     ...(gaps.length > 0 ? { gaps } : {}),
     ...afterwards(answer, lodging),

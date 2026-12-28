@@ -43,8 +43,8 @@ What the thing has or serves, each on an axis of its own:
 
 | Axis | What it says | Values |
 |---|---|---|
-| `amenity` | what a place has | `wifi`, `pool`, `kitchen`, `breakfast`, `workspace`, `spa`, `yoga`, `balcony`, `gym`, `parking`, `air-conditioning`, `pet-friendly`, `family-friendly` |
-| `setting` | where it stands | `beach`, `jungle`, `rice-field`, `river`, `village` |
+| `amenity` | what a place has | `wifi`, `pool`, `pool/private-pool`, `kitchen`, `breakfast`, `restaurant`, `workspace`, `spa`, `yoga`, `balcony`, `bathtub`, `gym`, `parking`, `air-conditioning`, `airport-transfer`, `long-stay`, `reception-24h`, `wheelchair`, `pet-friendly`, `family-friendly`, `adults-only` |
+| `setting` | where it stands | `beach`, `sea-view`, `jungle`, `rice-field`, `river`, `village` |
 | `cuisine` | the tradition of the cooking | a tree: `asian/southeast-asian/vietnamese`, `european/southern/italian`; the last word alone is enough: `italian` |
 | `dish` | what is served | `pizza`, `pasta`, `burger`, `noodles/ramen`, `kebab/satay`, `drinks/coffee`; a dish that is missing may be added below its kind |
 | `diet` | the rule of eating kept | `vegetarian`, `vegetarian/vegan`, `halal`, `kosher`, `gluten-free` |
@@ -57,3 +57,5 @@ Pizza is a dish, Italian is a cuisine, vegan is a diet: a place that serves pizz
 ## Numeric axes
 
 `price` is asked with a range, never with a value: `--price-max 100 --unit USD --per night`. Units are ISO 4217 codes; `per` is `item`, `night`, `hour`, `month` or `year`. By default a site matches when some of its prices fall in the range; `--within` asks that all of them do.
+
+`bedrooms` and `sleeps` (how many people one thing takes) are asked with `--bedrooms` and `--people`. They have no unit. A site states the numbers of the things it lets: a site with a villa of two bedrooms and one of four states both.
