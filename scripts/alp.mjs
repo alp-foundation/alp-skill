@@ -123,7 +123,7 @@ function short(result) {
     score: result.score,
     matched: result.matched,
     // the rooms or villas that meet the need, each with its own price
-    ...(result.parts ? { parts: result.parts.map((part) => ({ ...part, ...(part.self_description ? { self_description: String(part.self_description).slice(0, 120) } : {}) })), parts_described: result.parts_described } : {}),
+    ...(result.parts ? { parts: result.parts.map((part) => ({ ...part, ...(part.self_description ? { self_description: String(part.self_description).slice(0, 120) } : {}) })), ...(result.parts_fit === undefined ? {} : { parts_fit: result.parts_fit }), parts_described: result.parts_described } : {}),
     ...(result.seen_on ? { seen_on: result.seen_on } : {}),
     ...(result.unconfirmed ? { unconfirmed: result.unconfirmed } : {}),
     ...(result.shown_only_by_words_the_site_chose ? { by_own_words: result.shown_only_by_words_the_site_chose } : {}),
